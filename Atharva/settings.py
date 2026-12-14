@@ -29,7 +29,11 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# Accept common truthy spellings ('true', '1', 'yes', any case) — before,
+# DJANGO_DEBUG=true silently meant False because only 'True' matched.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() in (
+    '1', 'true', 'yes', 'on',
+)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -125,8 +129,6 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
@@ -134,6 +136,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATIC_URL = '/static/'
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, "static"),
-]
+# Only register the static dir when it exists — a missing entry makes
+# Django warn (staticfiles.W004) on every run.
+_static_dir = os.path.join(BASE_DIR, "static")
+STATICFILES_DIRS = [_static_dir] if os.path.isdir(_static_dir) else []
